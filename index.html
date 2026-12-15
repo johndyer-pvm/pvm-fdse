@@ -1,0 +1,1747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PVM | Forward Deployed Software Engineering</title>
+
+  <!-- Google Fonts: Oswald (500) for headings/labels, Overpass (400, 600, 700) for body -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500&family=Overpass:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+       PVM OFFICIAL DESIGN TOKENS & BASE RESET
+       ========================================================================= */
+    :root {
+      --pvm-dark: #004D43;
+      --pvm-mid: #095B4E;
+      --pvm-mint: #58D5B2;
+      --pvm-pale-mint: #E4F4EE;
+      --pvm-bg: #F6F5F4;
+      --pvm-backdrop: #EAE8E5;
+      --pvm-card: #FFFFFF;
+      --pvm-text: #303030;
+      --pvm-muted: #5A6662;
+      --pvm-border: #DCE2E0;
+
+      --amber-bg: #FFF7ED;
+      --amber-border: #F5CBA7;
+      --amber-accent: #C2410C;
+
+      --red-bg: #FEF2F2;
+      --red-border: #FECACA;
+      --red-accent: #B91C1C;
+
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --shadow-sm: 0 2px 8px rgba(0, 77, 67, 0.06);
+      --shadow-card: 0 6px 20px rgba(0, 77, 67, 0.08);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--pvm-backdrop);
+      color: var(--pvm-text);
+      font-family: 'Overpass', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 16px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4 {
+      margin: 0;
+      font-family: 'Oswald', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      line-height: 1.15;
+    }
+
+    p {
+      margin: 0;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+      color: inherit;
+    }
+
+    /* Mobile-First Centered Container */
+    .page-shell {
+      width: 100%;
+      max-width: 520px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background-color: var(--pvm-bg);
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.08);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* =========================================================================
+       1. STICKY HEADER BAR & HAMBURGER MENU
+       ========================================================================= */
+    .header-wrapper {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .top-bar {
+      background-color: var(--pvm-dark);
+      border-bottom: 2px solid var(--pvm-mint);
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: relative;
+      z-index: 102;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+
+    .brand-logo {
+      height: 28px;
+      width: auto;
+      display: block;
+    }
+
+    .hamburger-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background-color: rgba(88, 213, 178, 0.14);
+      border: 1px solid rgba(88, 213, 178, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: background-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .hamburger-btn:hover,
+    .hamburger-btn:focus-visible {
+      background-color: rgba(88, 213, 178, 0.28);
+      outline: none;
+    }
+
+    .hamburger-btn:active {
+      transform: scale(0.96);
+    }
+
+    .hamburger-line {
+      width: 22px;
+      height: 2.5px;
+      background-color: #FFFFFF;
+      border-radius: 999px;
+      transition: transform 0.25s ease, opacity 0.2s ease;
+      transform-origin: center;
+    }
+
+    .hamburger-btn[aria-expanded="true"] .hamburger-line:nth-child(1) {
+      transform: translateY(7.5px) rotate(45deg);
+    }
+
+    .hamburger-btn[aria-expanded="true"] .hamburger-line:nth-child(2) {
+      opacity: 0;
+    }
+
+    .hamburger-btn[aria-expanded="true"] .hamburger-line:nth-child(3) {
+      transform: translateY(-7.5px) rotate(-45deg);
+    }
+
+    .nav-drawer {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background-color: var(--pvm-mid);
+      border-bottom: 2px solid var(--pvm-mint);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+      overflow: hidden;
+      max-height: 0;
+      opacity: 0;
+      pointer-events: none;
+      transition: max-height 0.28s ease, opacity 0.22s ease;
+      z-index: 101;
+    }
+
+    .nav-drawer.is-open {
+      max-height: 440px;
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 8px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 48px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      color: #FFFFFF;
+      font-size: 15.5px;
+      font-weight: 600;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .nav-link:hover,
+    .nav-link:focus-visible,
+    .nav-link:active {
+      background-color: rgba(0, 77, 67, 0.55);
+      color: var(--pvm-mint);
+      outline: none;
+    }
+
+    .nav-link-arrow {
+      color: var(--pvm-mint);
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    /* =========================================================================
+       2. HERO / TITLE CARD
+       ========================================================================= */
+    .hero {
+      background: linear-gradient(160deg, var(--pvm-dark) 0%, var(--pvm-mid) 100%);
+      color: #FFFFFF;
+      padding: 30px 18px 34px;
+      position: relative;
+      overflow: hidden;
+      border-bottom: 3px solid var(--pvm-mint);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      top: -40px;
+      right: -40px;
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(88, 213, 178, 0.16) 0%, rgba(88, 213, 178, 0) 70%);
+      pointer-events: none;
+    }
+
+    .hero-eyebrow {
+      display: inline-block;
+      font-family: 'Oswald', sans-serif;
+      font-weight: 500;
+      color: var(--pvm-mint);
+      font-size: 13px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .hero-title {
+      font-size: 35px;
+      color: #FFFFFF;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+      line-height: 1.08;
+    }
+
+    .hero-title-mint {
+      color: var(--pvm-mint);
+    }
+
+    .hero-subtext {
+      font-size: 15.5px;
+      line-height: 1.6;
+      color: #E8F3F0;
+    }
+
+    /* =========================================================================
+       SHARED SECTION & CARD LAYOUT
+       ========================================================================= */
+    .main-content {
+      padding: 26px 16px 38px;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+      flex: 1;
+    }
+
+    .section-block {
+      scroll-margin-top: 76px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .section-bar {
+      width: 4px;
+      height: 24px;
+      border-radius: 999px;
+      background-color: var(--pvm-mint);
+      flex-shrink: 0;
+    }
+
+    .section-title {
+      font-size: 24px;
+      color: var(--pvm-dark);
+      text-transform: uppercase;
+    }
+
+    .card {
+      background-color: var(--pvm-card);
+      border: 1px solid var(--pvm-border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stack-sm {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* =========================================================================
+       3. SECTION 1: OVERVIEW
+       ========================================================================= */
+    .overview-card-title {
+      font-size: 19px;
+      color: var(--pvm-dark);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .overview-card-body {
+      font-size: 15px;
+      color: var(--pvm-text);
+      line-height: 1.6;
+    }
+
+    /* =========================================================================
+       4. SECTION 2: HOW WE WORK
+       ========================================================================= */
+    .step-card {
+      background-color: var(--pvm-card);
+      border: 1px solid var(--pvm-border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .step-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background-color: var(--pvm-dark);
+      color: var(--pvm-mint);
+      font-family: 'Oswald', sans-serif;
+      font-weight: 500;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .step-title {
+      font-size: 18px;
+      color: var(--pvm-dark);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .step-desc {
+      font-size: 14.5px;
+      color: var(--pvm-text);
+      line-height: 1.55;
+    }
+
+    /* =========================================================================
+       5. SECTION 3: THE DATA DISCONNECT
+       ========================================================================= */
+    .disconnect-intro {
+      font-size: 15px;
+      color: var(--pvm-text);
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+
+    .segmented-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background-color: #E3E7E5;
+      padding: 5px;
+      border-radius: var(--radius-md);
+      margin-bottom: 14px;
+    }
+
+    .toggle-btn {
+      min-height: 46px;
+      padding: 10px 8px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--pvm-muted);
+      transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .toggle-btn.is-active {
+      background-color: var(--pvm-dark);
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(0, 77, 67, 0.22);
+    }
+
+    .toggle-panel {
+      display: none;
+    }
+
+    .toggle-panel.is-active {
+      display: block;
+    }
+
+    /* Panel A: Before (Light Container) */
+    .before-panel-box {
+      background-color: var(--pvm-card);
+      border: 1px solid #F2D6C9;
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .before-pill {
+      display: inline-block;
+      background-color: var(--red-bg);
+      border: 1px solid var(--red-border);
+      color: var(--red-accent);
+      font-family: 'Oswald', sans-serif;
+      font-weight: 500;
+      font-size: 12.5px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .silo-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .silo-card {
+      border-radius: 12px;
+      padding: 12px 13px;
+      border: 1px solid transparent;
+      border-left-width: 4px;
+    }
+
+    .silo-card--amber {
+      background-color: var(--amber-bg);
+      border-color: var(--amber-border);
+      border-left-color: var(--amber-accent);
+    }
+
+    .silo-card--red {
+      background-color: var(--red-bg);
+      border-color: var(--red-border);
+      border-left-color: var(--red-accent);
+    }
+
+    .silo-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    .silo-dept {
+      font-family: 'Oswald', sans-serif;
+      font-weight: 500;
+      font-size: 14.5px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .silo-card--amber .silo-dept {
+      color: var(--amber-accent);
+    }
+
+    .silo-card--red .silo-dept {
+      color: var(--red-accent);
+    }
+
+    .silo-file {
+      background-color: #FFFFFF;
+      border: 1px solid rgba(0, 0, 0, 0.09);
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11.5px;
+      color: var(--pvm-text);
+    }
+
+    .silo-quote {
+      font-size: 13.8px;
+      font-style: italic;
+      color: var(--pvm-text);
+      line-height: 1.48;
+    }
+
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .metric-card-light {
+      background-color: var(--pvm-bg);
+      border: 1px solid var(--pvm-border);
+      border-radius: 10px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+
+    .metric-val-light {
+      font-family: 'Oswald', sans-serif;
+      font-weight: 500;
+      font-size: 18px;
+      color: var(--red-accent);
+      margin-bottom: 2px;
+    }
+
+    .metric-lbl-light {
+      font-size: 11.5px;
+      color: var(--pvm-muted);
+      line-height: 1.25;
+    }
+
+    /* Panel B: After (Dark #004D43 Container) */
+    .after-panel-box {
+      background-color: var(--pvm-dark);
+      border: 1px solid rgba(88, 213, 178, 0.45);
+      box-shadow: 0 8px 24px rgba(0, 77, 67, 0.25), 0 0 0 1px rgba(88, 213, 178, 0.14);
+      border-radius: var(--radius-lg);
+      padding: 18px 16px;
+      color: #FFFFFF;
+    }
+
+    .after-pill {
+      display: inline-block;
+      background-color: rgba(88, 213, 178, 0.14);
+      border: 1px solid var(--pvm-mint);
+      color: var(--pvm-mint);
+      font-family: 'Oswald', sans-serif;
+      font-weight: 500;
+      font-size: 12.5px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .after-alert-card {
+      background-color: var(--pvm-mid);
+      border: 1px solid rgba(88, 213, 178, 0.25);
+      border-left: 4px solid var(--pvm-mint);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .after-alert-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--pvm-mint);
+      margin-bottom: 6px;
+    }
+
+    .after-alert-text {
+      font-size: 14.5px;
+      color: #FFFFFF;
+      line-height: 1.55;
+    }
+
+    .after-quote-card {
+      background-color: rgba(0, 0, 0, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      padding: 13px 14px;
+      font-size: 14px;
+      font-style: italic;
+      color: var(--pvm-bg);
+      line-height: 1.55;
+      margin-bottom: 14px;
+    }
+
+    .after-feeds-heading {
+      font-family: 'Oswald', sans-serif;
+      font-weight: 500;
+      font-size: 12.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--pvm-mint);
+      margin-bottom: 8px;
+    }
+
+    .feed-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+
+    .feed-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background-color: rgba(255, 255, 255, 0.10);
+      border: 1px solid rgba(88, 213, 178, 0.35);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #FFFFFF;
+    }
+
+    .feed-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--pvm-mint);
+      box-shadow: 0 0 6px var(--pvm-mint);
+      flex-shrink: 0;
+    }
+
+    .metric-card-dark {
+      background-color: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(88, 213, 178, 0.28);
+      border-radius: 10px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+
+    .metric-val-dark {
+      font-family: 'Oswald', sans-serif;
+      font-weight: 500;
+      font-size: 18px;
+      color: var(--pvm-mint);
+      margin-bottom: 2px;
+    }
+
+    .metric-lbl-dark {
+      font-size: 11.5px;
+      color: #E8F3F0;
+      line-height: 1.25;
+    }
+
+    /* =========================================================================
+       6. SECTION 4: REAL-WORLD EXERCISE
+       ========================================================================= */
+    .exercise-card {
+      background-color: var(--pvm-card);
+      border: 1px solid var(--pvm-border);
+      border-top: 4px solid var(--pvm-mint);
+      border-radius: var(--radius-lg);
+      padding: 20px 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .exercise-title {
+      font-size: 27px;
+      color: var(--pvm-dark);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .exercise-subtitle {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--pvm-mid);
+      margin-bottom: 10px;
+    }
+
+    .exercise-intro {
+      font-size: 15px;
+      color: var(--pvm-text);
+      line-height: 1.6;
+      margin-bottom: 14px;
+    }
+
+    .facts-box {
+      background-color: var(--pvm-bg);
+      border: 1px solid var(--pvm-border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .facts-title {
+      font-size: 15px;
+      color: var(--pvm-dark);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .facts-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 14px;
+      color: var(--pvm-text);
+      line-height: 1.5;
+    }
+
+    .facts-list strong {
+      color: var(--pvm-dark);
+    }
+
+    .exercise-prompt {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--pvm-dark);
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-card {
+      width: 100%;
+      text-align: left;
+      background-color: var(--pvm-bg);
+      border: 1.5px solid var(--pvm-border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .option-card:hover {
+      border-color: var(--pvm-mid);
+    }
+
+    .option-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background-color: var(--pvm-dark);
+      color: var(--pvm-mint);
+      font-family: 'Oswald', sans-serif;
+      font-weight: 500;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .option-content {
+      flex: 1;
+    }
+
+    .option-text {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--pvm-text);
+      line-height: 1.5;
+    }
+
+    .option-debrief {
+      display: none;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(0, 0, 0, 0.08);
+    }
+
+    .option-card.is-selected .option-debrief {
+      display: block;
+    }
+
+    .option-card.is-selected.is-warn {
+      background-color: var(--amber-bg);
+      border-color: var(--amber-accent);
+      box-shadow: 0 4px 12px rgba(194, 65, 12, 0.1);
+    }
+
+    .option-card.is-selected.is-root {
+      background-color: #E6F6F0;
+      border-color: var(--pvm-dark);
+      box-shadow: 0 4px 14px rgba(0, 77, 67, 0.14);
+    }
+
+    .debrief-badge {
+      display: inline-block;
+      font-family: 'Oswald', sans-serif;
+      font-weight: 500;
+      font-size: 12px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 7px;
+    }
+
+    .is-warn .debrief-badge {
+      background-color: var(--amber-accent);
+      color: #FFFFFF;
+    }
+
+    .is-root .debrief-badge {
+      background-color: var(--pvm-dark);
+      color: var(--pvm-mint);
+    }
+
+    .debrief-text {
+      font-size: 14px;
+      color: var(--pvm-text);
+      line-height: 1.55;
+    }
+
+    /* =========================================================================
+       7. SECTION 5: CAREER FAQS
+       ========================================================================= */
+    .faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .faq-item {
+      background-color: var(--pvm-card);
+      border: 1px solid var(--pvm-border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .faq-trigger {
+      width: 100%;
+      min-height: 54px;
+      padding: 15px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--pvm-dark);
+      line-height: 1.35;
+    }
+
+    .faq-icon {
+      width: 28px;
+      height: 28px;
+      min-width: 28px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: #E4F4EE;
+      color: #004D43;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .faq-item.is-open .faq-icon {
+      background: #004D43;
+      color: #FFFFFF;
+    }
+
+    .faq-item.is-open .faq-icon svg {
+      transform: rotate(45deg);
+    }
+
+    .faq-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.28s ease;
+    }
+
+    .faq-body-inner {
+      padding: 0 16px 16px;
+      font-size: 14.5px;
+      color: var(--pvm-text);
+      line-height: 1.6;
+    }
+
+    .inline-link {
+      color: var(--pvm-mid);
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    /* =========================================================================
+       8. SECTION 6: EXPLORE MORE
+       ========================================================================= */
+    .checklist {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .checklist-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 14.5px;
+      color: var(--pvm-text);
+      line-height: 1.55;
+    }
+
+    .check-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background-color: var(--pvm-pale-mint);
+      color: var(--pvm-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .checklist-item strong {
+      color: var(--pvm-dark);
+    }
+
+    .explore-cta-card {
+      background-color: var(--pvm-dark);
+      border: 1px solid rgba(88, 213, 178, 0.45);
+      border-top: 4px solid var(--pvm-mint);
+      border-radius: var(--radius-md);
+      padding: 20px 18px;
+      color: #FFFFFF;
+      box-shadow: var(--shadow-card);
+    }
+
+    .explore-cta-title {
+      font-size: 21px;
+      color: #FFFFFF;
+      margin-bottom: 8px;
+    }
+
+    .explore-cta-copy {
+      font-size: 14.5px;
+      color: #E8F3F0;
+      line-height: 1.55;
+      margin-bottom: 16px;
+    }
+
+    .explore-cta-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 18px;
+      border-radius: var(--radius-sm);
+      background-color: var(--pvm-mint);
+      color: var(--pvm-dark);
+      font-size: 15.5px;
+      font-weight: 700;
+      transition: filter 0.18s ease, transform 0.15s ease;
+    }
+
+    .explore-cta-btn:hover,
+    .explore-cta-btn:focus-visible {
+      filter: brightness(1.06);
+      outline: none;
+    }
+
+    .explore-cta-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* =========================================================================
+       9. FOOTER
+       ========================================================================= */
+    .site-footer {
+      background-color: var(--pvm-dark);
+      color: #E8F3F0;
+      padding: 28px 20px 32px;
+      text-align: center;
+      border-top: 3px solid var(--pvm-mint);
+    }
+
+    .footer-msg {
+      font-size: 14.5px;
+      line-height: 1.6;
+      margin-bottom: 8px;
+    }
+
+    .footer-link {
+      display: inline-block;
+      color: var(--pvm-mint);
+      font-weight: 700;
+      font-size: 15px;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      padding: 4px 0;
+    }
+
+    .footer-divider {
+      height: 1px;
+      background-color: rgba(255, 255, 255, 0.16);
+      margin: 18px auto 14px;
+      max-width: 240px;
+    }
+
+    .footer-tagline {
+      font-size: 13.5px;
+      color: rgba(232, 243, 240, 0.82);
+      letter-spacing: 0.03em;
+    }
+
+    /* Responsive enhancements: narrow phones, tablets and desktops. */
+    .page-shell { max-width: 1200px; min-height: 100vh; min-height: 100dvh; }
+    .hero-title { font-size: clamp(27px, 7.5vw, 35px); overflow-wrap: anywhere; }
+    .option-content, .step-card > div:last-child { min-width: 0; }
+    .silo-file, .option-text, .faq-trigger > span:first-child { overflow-wrap: anywhere; }
+    .metrics-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .metric-val-light, .metric-val-dark { overflow-wrap: anywhere; }
+    .nav-drawer { visibility: hidden; }
+    .nav-drawer.is-open { visibility: visible; max-height: min(440px, calc(100vh - 66px)); max-height: min(440px, calc(100dvh - 66px)); overflow-y: auto; }
+    .hamburger-btn, .toggle-btn, .option-card, .faq-trigger { touch-action: manipulation; }
+    .hamburger-btn:focus-visible, .nav-link:focus-visible, .toggle-btn:focus-visible,
+    .option-card:focus-visible, .faq-trigger:focus-visible, .explore-cta-btn:focus-visible,
+    a:focus-visible { outline: 3px solid #268b76; outline-offset: 2px; }
+    .top-bar, .site-footer { padding-left: max(18px, env(safe-area-inset-left)); padding-right: max(18px, env(safe-area-inset-right)); }
+    .site-footer { padding-bottom: max(32px, env(safe-area-inset-bottom)); }
+    @media (max-width: 360px) {
+      .main-content { padding-inline: 12px; }
+      .hero { padding-inline: 14px; }
+      .exercise-card, .before-panel-box, .after-panel-box { padding-inline: 12px; }
+      .option-card { padding: 10px; gap: 8px; }
+      .metric-val-light, .metric-val-dark { font-size: 16px; }
+    }
+    @media (min-width: 600px) {
+      .hero { padding: 42px 32px; }
+      .hero-title { font-size: 46px; max-width: 850px; }
+      .hero-subtext { font-size: 17px; max-width: 780px; }
+      .main-content { padding: 32px; gap: 38px; }
+      .top-bar { padding-inline: 32px; }
+      .section-title { font-size: 28px; }
+      .card, .exercise-card { padding: 24px; }
+      #overview .stack-sm { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+      .silo-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .silo-list .silo-card:last-child { grid-column: 1 / -1; }
+      .metric-val-light, .metric-val-dark { font-size: 22px; }
+      .metric-lbl-light, .metric-lbl-dark { font-size: 13px; }
+    }
+    @media (min-width: 1000px) {
+      .hero { padding: 56px 48px; }
+      .hero-title { font-size: 56px; }
+      .main-content { padding: 40px 48px 48px; gap: 42px; }
+      .top-bar { padding-inline: 48px; }
+      #how-we-work .stack-sm { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+      .silo-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .silo-list .silo-card:last-child { grid-column: auto; }
+      .exercise-card { padding: 30px; }
+      .faq-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+      .nav-drawer { left: auto; width: 340px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+
+    <!-- 1. STICKY HEADER BAR & HAMBURGER MENU -->
+    <header class="header-wrapper" id="site-header">
+      <div class="top-bar">
+        <a href="#top" class="brand-link" aria-label="PVM Home">
+          <!-- Official PVM Light Logo Inline SVG -->
+          <svg class="brand-logo" viewBox="0 0 260 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PVM">
+            <!-- Geometric Node/Circuit Mark -->
+            <path d="M10 42L18 33H52L60 24" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+            <line x1="22" y1="14" x2="22" y2="27" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" />
+            <line x1="34" y1="20" x2="34" y2="33" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" />
+            <line x1="46" y1="12" x2="46" y2="33" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" />
+            <circle cx="46" cy="5.5" r="2.6" fill="#FFFFFF" />
+            <line x1="26" y1="33" x2="26" y2="51" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" />
+            <circle cx="26" cy="58.5" r="2.6" fill="#FFFFFF" />
+            <line x1="41" y1="39" x2="41" y2="53" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" />
+            <!-- Crisp Geometric White Letters: P V M -->
+            <path d="M84 53V12H112C122.5 12 129 18.2 129 27.5C129 36.8 122.5 43 112 43H91.5V53H84ZM91.5 19V36H111C117.5 36 121.5 32.7 121.5 27.5C121.5 22.3 117.5 19 111 19H91.5Z" fill="#FFFFFF" />
+            <path d="M134 12H142.5L159 42.5L175.5 12H184L162.5 53H155.5L134 12Z" fill="#FFFFFF" />
+            <path d="M185 53L206.5 12H213.5L228.5 40.5L243.5 12H250.5L272 53H263.5L247 21.5L232 50H225L210 21.5L193.5 53H185Z" fill="#FFFFFF" transform="scale(0.86, 1) translate(25, 0)" />
+          </svg>
+        </a>
+
+        <button
+          type="button"
+          class="hamburger-btn"
+          id="menu-toggle"
+          aria-label="Open navigation menu"
+          aria-expanded="false"
+          aria-controls="nav-drawer"
+        >
+          <span class="hamburger-line"></span>
+          <span class="hamburger-line"></span>
+          <span class="hamburger-line"></span>
+        </button>
+      </div>
+
+      <nav class="nav-drawer" id="nav-drawer" aria-label="Page sections">
+        <ul class="nav-list">
+          <li><a class="nav-link" href="#overview">Overview <span class="nav-link-arrow">&rarr;</span></a></li>
+          <li><a class="nav-link" href="#how-we-work">How We Work <span class="nav-link-arrow">&rarr;</span></a></li>
+          <li><a class="nav-link" href="#data-disconnect">The Data Disconnect <span class="nav-link-arrow">&rarr;</span></a></li>
+          <li><a class="nav-link" href="#exercise">Real-World Exercise <span class="nav-link-arrow">&rarr;</span></a></li>
+          <li><a class="nav-link" href="#faqs">Career FAQs <span class="nav-link-arrow">&rarr;</span></a></li>
+          <li><a class="nav-link" href="#explore-more">Explore More <span class="nav-link-arrow">&rarr;</span></a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <!-- 2. HERO / TITLE CARD -->
+    <section class="hero" id="top">
+      <span class="hero-eyebrow">FORWARD DEPLOYED SOFTWARE ENGINEERING</span>
+      <h1 class="hero-title">
+        TURN MESSY DATA INTO <span class="hero-title-mint">REAL-WORLD DECISIONS</span>
+      </h1>
+      <p class="hero-subtext">
+        What does a Forward Deployed Software Engineer actually do? Explore how we drop into real-world organizations, untangle complex problems, and build custom software that works.
+      </p>
+    </section>
+
+    <main class="main-content">
+
+      <!-- 3. SECTION 1: OVERVIEW -->
+      <section class="section-block" id="overview">
+        <div class="stack-sm">
+          <article class="card">
+            <h2 class="overview-card-title">WHO IS PVM?</h2>
+            <p class="overview-card-body">
+              PVM is a veteran-owned tech company founded by Pat V. Mack, a Navy veteran with over 20 years of experience in tech. We help organizations turn messy, scattered data into clear tools so people can make better decisions faster.
+            </p>
+          </article>
+
+          <article class="card">
+            <h2 class="overview-card-title">WHAT DOES A FORWARD DEPLOYED SOFTWARE ENGINEER DO?</h2>
+            <p class="overview-card-body">
+              Forward Deployed Software Engineers sit right between the people doing the work and the technology. We drop into different organizations, figure out what is slowing teams down, connect their scattered data, and build custom software that actually fixes the problem. The core skill set of problem-solving, communication, and data modeling transfers to any industry.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 4. SECTION 2: HOW WE WORK -->
+      <section class="section-block" id="how-we-work">
+        <div class="section-header">
+          <span class="section-bar" aria-hidden="true"></span>
+          <h2 class="section-title">HOW WE WORK</h2>
+        </div>
+
+        <div class="stack-sm">
+          <div class="step-card">
+            <div class="step-badge" aria-hidden="true">01</div>
+            <div>
+              <h3 class="step-title">LISTEN AND MAP</h3>
+              <p class="step-desc">
+                Talk to the people actually doing the work to uncover the real bottleneck, not just the surface symptom.
+              </p>
+            </div>
+          </div>
+
+          <div class="step-card">
+            <div class="step-badge" aria-hidden="true">02</div>
+            <div>
+              <h3 class="step-title">CONNECT THE DATA</h3>
+              <p class="step-desc">
+                Pull scattered spreadsheets, databases, and live feeds into one unified model so everyone sees the same truth.
+              </p>
+            </div>
+          </div>
+
+          <div class="step-card">
+            <div class="step-badge" aria-hidden="true">03</div>
+            <div>
+              <h3 class="step-title">BUILD AND ITERATE</h3>
+              <p class="step-desc">
+                Ship an intuitive app, put it in users' hands, and refine it alongside them until it fits how they work.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. SECTION 3: THE DATA DISCONNECT -->
+      <section class="section-block" id="data-disconnect">
+        <div class="section-header">
+          <span class="section-bar" aria-hidden="true"></span>
+          <h2 class="section-title">THE DATA DISCONNECT</h2>
+        </div>
+
+        <p class="disconnect-intro">
+          Large operations like hospitals or global supply chains often track inventory, shipping, staffing, and schedules in completely different spreadsheets, call logs, emails, slide decks, and PDF reports. Everything looks fine until one thing breaks. Toggle below to see how an engineer transforms the workflow.
+        </p>
+
+        <div class="segmented-toggle" role="tablist" aria-label="Workflow comparison">
+          <button
+            type="button"
+            class="toggle-btn is-active"
+            id="tab-before"
+            role="tab"
+            aria-selected="true"
+            aria-controls="panel-before"
+          >
+            Before: Disconnected
+          </button>
+          <button
+            type="button"
+            class="toggle-btn"
+            id="tab-after"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-after"
+          >
+            After: Unified
+          </button>
+        </div>
+
+        <!-- PANEL A: BEFORE DISCONNECTED -->
+        <div class="toggle-panel is-active" id="panel-before" role="tabpanel" aria-labelledby="tab-before">
+          <div class="before-panel-box">
+            <span class="before-pill">5 SEPARATE SYSTEMS. ZERO LIVE LINKS.</span>
+
+            <div class="silo-list">
+              <div class="silo-card silo-card--amber">
+                <div class="silo-top">
+                  <span class="silo-dept">INVENTORY</span>
+                  <span class="silo-file">inventory_v3_FINAL.xlsx</span>
+                </div>
+                <p class="silo-quote">"We show 140 units on the shelf, but that count is from Tuesday morning."</p>
+              </div>
+
+              <div class="silo-card silo-card--red">
+                <div class="silo-top">
+                  <span class="silo-dept">SHIPPING</span>
+                  <span class="silo-file">carrier_log.csv</span>
+                </div>
+                <p class="silo-quote">"Shipment #402 is stuck at the port for 48 hours. Did anyone tell scheduling?"</p>
+              </div>
+
+              <div class="silo-card silo-card--amber">
+                <div class="silo-top">
+                  <span class="silo-dept">SCHEDULES</span>
+                  <span class="silo-file">shift_roster.xlsx</span>
+                </div>
+                <p class="silo-quote">"We booked 12 technicians for Thursday assuming those parts arrive tomorrow."</p>
+              </div>
+
+              <div class="silo-card silo-card--amber">
+                <div class="silo-top">
+                  <span class="silo-dept">PURCHASING</span>
+                  <span class="silo-file">vendor_orders.pdf</span>
+                </div>
+                <p class="silo-quote">"Our backup supplier has stock, but nobody emailed us to place an order."</p>
+              </div>
+
+              <div class="silo-card silo-card--red">
+                <div class="silo-top">
+                  <span class="silo-dept">OPERATIONS</span>
+                  <span class="silo-file">RE: URGENT_delay.msg</span>
+                </div>
+                <p class="silo-quote">"Everyone jump on a 2-hour call so we can figure out what is actually affected."</p>
+              </div>
+            </div>
+
+            <div class="metrics-row">
+              <div class="metric-card-light">
+                <div class="metric-val-light">3 Days</div>
+                <div class="metric-lbl-light">To find answers</div>
+              </div>
+              <div class="metric-card-light">
+                <div class="metric-val-light">5+ Silos</div>
+                <div class="metric-lbl-light">Disconnected files</div>
+              </div>
+              <div class="metric-card-light">
+                <div class="metric-val-light">Slow</div>
+                <div class="metric-lbl-light">Manual calls &amp; emails</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL B: AFTER UNIFIED (DARK #004D43 THEME) -->
+        <div class="toggle-panel" id="panel-after" role="tabpanel" aria-labelledby="tab-after">
+          <div class="after-panel-box">
+            <span class="after-pill">1 UNIFIED PLATFORM. LIVE SYNC.</span>
+
+            <div class="after-alert-card">
+              <div class="after-alert-label">LIVE OPERATIONAL ALERT</div>
+              <p class="after-alert-text">
+                Shipment #402 delayed 48 hrs at port. Affected Thursday technician schedule flagged automatically. Backup supplier inventory verified and reorder queued for approval.
+              </p>
+            </div>
+
+            <div class="after-quote-card">
+              "Instead of three days of phone calls and emails, every team opened one dashboard, saw the exact impact in 30 seconds, and approved the backup order before lunch."
+            </div>
+
+            <div class="after-feeds-heading">SYNCED LIVE DATA FEEDS</div>
+            <div class="feed-chips">
+              <span class="feed-chip"><span class="feed-dot" aria-hidden="true"></span>Inventory</span>
+              <span class="feed-chip"><span class="feed-dot" aria-hidden="true"></span>Shipping</span>
+              <span class="feed-chip"><span class="feed-dot" aria-hidden="true"></span>Schedules</span>
+              <span class="feed-chip"><span class="feed-dot" aria-hidden="true"></span>Purchasing</span>
+              <span class="feed-chip"><span class="feed-dot" aria-hidden="true"></span>Operations</span>
+            </div>
+
+            <div class="metrics-row">
+              <div class="metric-card-dark">
+                <div class="metric-val-dark">30 Seconds</div>
+                <div class="metric-lbl-dark">Full picture visible</div>
+              </div>
+              <div class="metric-card-dark">
+                <div class="metric-val-dark">1 Platform</div>
+                <div class="metric-lbl-dark">Single source of truth</div>
+              </div>
+              <div class="metric-card-dark">
+                <div class="metric-val-dark">Fast</div>
+                <div class="metric-lbl-dark">Actionable decisions</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. SECTION 4: REAL-WORLD EXERCISE -->
+      <section class="section-block" id="exercise">
+        <div class="exercise-card">
+          <h2 class="exercise-title">REAL-WORLD EXERCISE</h2>
+          <p class="exercise-subtitle">The 2022 Holiday Airline Meltdown</p>
+          <p class="exercise-intro">
+            During a severe December 2022 winter storm, one major airline canceled over 16,700 flights in 10 days, even days after skies cleared and rival airlines recovered.
+          </p>
+
+          <div class="facts-box">
+            <h3 class="facts-title">SYSTEM FACTS</h3>
+            <ul class="facts-list">
+              <li><strong>Crew &amp; Plane Tracking:</strong> Flight schedules, aircraft locations, and crew duty-hour logs lived in separate legacy systems that did not automatically sync during mass cancellations.</li>
+              <li><strong>Manual Recovery Bottleneck:</strong> Dispatchers had to manually phone pilots and flight attendants to verify who was legally rested and where they were stranded.</li>
+              <li><strong>Cascading Gridlock:</strong> Even when planes and crews were sitting at the same airport, the system could not match them fast enough, forcing thousands more cancellations.</li>
+            </ul>
+          </div>
+
+          <p class="exercise-prompt">
+            You are brought in as a Forward Deployed Software Engineer to prevent this from happening again. Which fix should you prioritize first?
+          </p>
+
+          <div class="options-list" id="exercise-options">
+            <!-- Option A -->
+            <button type="button" class="option-card is-warn" data-option="A" aria-pressed="false">
+              <span class="option-badge">A</span>
+              <div class="option-content">
+                <p class="option-text">
+                  Upgrade the passenger mobile app and expand call center bandwidth so stranded travelers can rebook themselves without waiting hours on hold.
+                </p>
+                <div class="option-debrief">
+                  <span class="debrief-badge">TREATS THE SYMPTOM</span>
+                  <p class="debrief-text">
+                    Better customer tools reduce hold times, but they do not fix why flights keep canceling in the first place. You would just be helping passengers rebook onto other canceled flights.
+                  </p>
+                </div>
+              </div>
+            </button>
+
+            <!-- Option B -->
+            <button type="button" class="option-card is-warn" data-option="B" aria-pressed="false">
+              <span class="option-badge">B</span>
+              <div class="option-content">
+                <p class="option-text">
+                  Transition the airline's route structure toward a hub-and-spoke model so regional weather disruptions stay contained instead of cascading nationwide.
+                </p>
+                <div class="option-debrief">
+                  <span class="debrief-badge">WRONG LAYER</span>
+                  <p class="debrief-text">
+                    Redesigning the entire business model takes years and billions of dollars, and it still does not solve the core software problem. Even a hub-and-spoke airline collapses if dispatchers cannot track where crews and planes actually are.
+                  </p>
+                </div>
+              </div>
+            </button>
+
+            <!-- Option C -->
+            <button type="button" class="option-card is-warn" data-option="C" aria-pressed="false">
+              <span class="option-badge">C</span>
+              <div class="option-content">
+                <p class="option-text">
+                  Add predictive weather AI to the flight-planning tool so the airline can proactively cancel flights 72 hours before a storm hits.
+                </p>
+                <div class="option-debrief">
+                  <span class="debrief-badge">MISSES THE BOTTLENECK</span>
+                  <p class="debrief-text">
+                    Better storm forecasts help airlines prepare, but the meltdown happened after the storm cleared. AI cannot fix recovery if the underlying operational databases still cannot talk to each other.
+                  </p>
+                </div>
+              </div>
+            </button>
+
+            <!-- Option D -->
+            <button type="button" class="option-card is-root" data-option="D" aria-pressed="false">
+              <span class="option-badge">D</span>
+              <div class="option-content">
+                <p class="option-text">
+                  Connect aircraft tracking, crew duty logs, and flight schedules into a unified backend for dispatchers.
+                </p>
+                <div class="option-debrief">
+                  <span class="debrief-badge">ROOT-CAUSE FIX</span>
+                  <p class="debrief-text">
+                    This is the strongest first priority: the meltdown was a connection problem between siloed systems, and unifying live operational state lets teams recover in minutes instead of days.
+                  </p>
+                </div>
+              </div>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. SECTION 5: CAREER FAQS -->
+      <section class="section-block" id="faqs">
+        <div class="section-header">
+          <span class="section-bar" aria-hidden="true"></span>
+          <h2 class="section-title">CAREER FAQS</h2>
+        </div>
+
+        <div class="faq-list">
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>Don't I have to be a hardcore coder or math genius?</span>
+              <span class="faq-icon"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true" style="display:block; transition: transform 0.25s ease;"><path d="M7 2.5V11.5M2.5 7H11.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+            </button>
+            <div class="faq-body">
+              <div class="faq-body-inner">
+                No. Technical skills like Python and SQL definitely help, and you will pick them up along the way, but half the job is human skills: listening, asking good questions, and translating between people and tech. You do not need to know everything before you start.
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>What kind of degree do I need?</span>
+              <span class="faq-icon"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true" style="display:block; transition: transform 0.25s ease;"><path d="M7 2.5V11.5M2.5 7H11.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+            </button>
+            <div class="faq-body">
+              <div class="faq-body-inner">
+                There is more than one way in. A four-year degree in computer science, engineering, or math is a classic route, but community college IT or data programs, certifications, free online courses, and structured on-the-job training programs all get people in the door.
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>What does a normal day actually look like?</span>
+              <span class="faq-icon"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true" style="display:block; transition: transform 0.25s ease;"><path d="M7 2.5V11.5M2.5 7H11.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+            </button>
+            <div class="faq-body">
+              <div class="faq-body-inner">
+                It is a mix. Half the time we are talking to users, whiteboarding workflows, or figuring out why a process is stuck. The other half we are hands-on building, testing, and refining the tool with our team so it actually fits how people work.
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>What is the hardest part of the job?</span>
+              <span class="faq-icon"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true" style="display:block; transition: transform 0.25s ease;"><path d="M7 2.5V11.5M2.5 7H11.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+            </button>
+            <div class="faq-body">
+              <div class="faq-body-inner">
+                Usually not the technology. It is figuring out the real problem. People will often ask you to build a specific button or chart, and you have to dig in and ask why until you uncover what they actually need to make a decision.
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>What can I do right now in high school if I am interested?</span>
+              <span class="faq-icon"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true" style="display:block; transition: transform 0.25s ease;"><path d="M7 2.5V11.5M2.5 7H11.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+            </button>
+            <div class="faq-body">
+              <div class="faq-body-inner">
+                Start building small stuff that solves a real problem, get comfortable asking questions when you do not know how something works, and look into free resources like <a class="inline-link" href="https://learn.palantir.com" target="_blank" rel="noopener noreferrer">learn.palantir.com</a> to see what modern data platforms actually look like.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. SECTION 6: EXPLORE MORE -->
+      <section class="section-block" id="explore-more">
+        <div class="section-header">
+          <span class="section-bar" aria-hidden="true"></span>
+          <h2 class="section-title">EXPLORE MORE</h2>
+        </div>
+
+        <div class="stack-sm">
+          <div class="card">
+            <ul class="checklist">
+              <li class="checklist-item">
+                <span class="check-badge" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M4.5 10.5L8.2 14.2L15.8 6.2" stroke="#004D43" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </span>
+                <span><strong>Build a small project:</strong> Pick a real problem in your school, club, or daily life and build a simple tool to solve it.</span>
+              </li>
+              <li class="checklist-item">
+                <span class="check-badge" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M4.5 10.5L8.2 14.2L15.8 6.2" stroke="#004D43" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </span>
+                <span><strong>Learn basic Python and SQL:</strong> Understanding how data is stored, cleaned, and connected opens doors in every industry.</span>
+              </li>
+              <li class="checklist-item">
+                <span class="check-badge" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M4.5 10.5L8.2 14.2L15.8 6.2" stroke="#004D43" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </span>
+                <span><strong>Practice explaining tech simply:</strong> Great engineers can translate complex ideas clearly for non-technical teammates.</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="explore-cta-card">
+            <h3 class="explore-cta-title">See Modern Data Platforms in Action</h3>
+            <p class="explore-cta-copy">
+              Explore free interactive courses and real-world data engineering workflows at learn.palantir.com.
+            </p>
+            <a
+              class="explore-cta-btn"
+              href="https://learn.palantir.com"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Explore learn.palantir.com
+            </a>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- 9. FOOTER -->
+    <footer class="site-footer">
+      <p class="footer-msg">
+        Thanks for stopping by! Have more questions? Come chat with us before you head out, or send us a message:
+      </p>
+      <a
+        class="footer-link"
+        href="https://www.pvmit.com/contact-us"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        https://www.pvmit.com/contact-us
+      </a>
+      <div class="footer-divider" aria-hidden="true"></div>
+      <p class="footer-tagline">We serve those who serve.</p>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* 1. Hamburger Menu Toggle, Outside Click, Link Tap, and Escape Key */
+      const headerEl = document.getElementById('site-header');
+      const menuBtn = document.getElementById('menu-toggle');
+      const navDrawer = document.getElementById('nav-drawer');
+      const navLinks = navDrawer ? navDrawer.querySelectorAll('.nav-link') : [];
+
+      function closeMenu() {
+        if (!menuBtn || !navDrawer) return;
+        menuBtn.setAttribute('aria-expanded', 'false');
+        menuBtn.setAttribute('aria-label', 'Open navigation menu');
+        navDrawer.classList.remove('is-open');
+      }
+
+      function toggleMenu() {
+        if (!menuBtn || !navDrawer) return;
+        const isOpen = menuBtn.getAttribute('aria-expanded') === 'true';
+        if (isOpen) {
+          closeMenu();
+        } else {
+          menuBtn.setAttribute('aria-expanded', 'true');
+          menuBtn.setAttribute('aria-label', 'Close navigation menu');
+          navDrawer.classList.add('is-open');
+        }
+      }
+
+      if (menuBtn) {
+        menuBtn.addEventListener('click', toggleMenu);
+      }
+
+      navLinks.forEach(function (link) {
+        link.addEventListener('click', closeMenu);
+      });
+
+      document.addEventListener('click', function (event) {
+        if (headerEl && !headerEl.contains(event.target)) {
+          closeMenu();
+        }
+      });
+
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+          closeMenu();
+        }
+      });
+
+      /* 2. The Data Disconnect Segmented Toggle */
+      const tabBefore = document.getElementById('tab-before');
+      const tabAfter = document.getElementById('tab-after');
+      const panelBefore = document.getElementById('panel-before');
+      const panelAfter = document.getElementById('panel-after');
+
+      function setDisconnectView(view) {
+        const showBefore = view === 'before';
+        if (tabBefore && tabAfter && panelBefore && panelAfter) {
+          tabBefore.classList.toggle('is-active', showBefore);
+          tabBefore.setAttribute('aria-selected', String(showBefore));
+          tabAfter.classList.toggle('is-active', !showBefore);
+          tabAfter.setAttribute('aria-selected', String(!showBefore));
+          panelBefore.classList.toggle('is-active', showBefore);
+          panelAfter.classList.toggle('is-active', !showBefore);
+        }
+      }
+
+      if (tabBefore) {
+        tabBefore.addEventListener('click', function () {
+          setDisconnectView('before');
+        });
+      }
+
+      if (tabAfter) {
+        tabAfter.addEventListener('click', function () {
+          setDisconnectView('after');
+        });
+      }
+
+      /* 3. Real-World Exercise Option Selection */
+      const optionCards = document.querySelectorAll('#exercise-options .option-card');
+
+      optionCards.forEach(function (card) {
+        card.addEventListener('click', function () {
+          const alreadySelected = card.classList.contains('is-selected');
+          optionCards.forEach(function (other) {
+            other.classList.remove('is-selected');
+            other.setAttribute('aria-pressed', 'false');
+          });
+          if (!alreadySelected) {
+            card.classList.add('is-selected');
+            card.setAttribute('aria-pressed', 'true');
+          }
+        });
+      });
+
+      /* 4. Career FAQs Smooth Accordion */
+      const faqItems = document.querySelectorAll('.faq-item');
+
+      faqItems.forEach(function (item) {
+        const trigger = item.querySelector('.faq-trigger');
+        const body = item.querySelector('.faq-body');
+
+        if (!trigger || !body) return;
+
+        trigger.addEventListener('click', function () {
+          const isOpen = item.classList.contains('is-open');
+
+          if (isOpen) {
+            item.classList.remove('is-open');
+            trigger.setAttribute('aria-expanded', 'false');
+            body.style.maxHeight = '0px';
+          } else {
+            item.classList.add('is-open');
+            trigger.setAttribute('aria-expanded', 'true');
+            body.style.maxHeight = body.scrollHeight + 'px';
+          }
+        });
+      });
+
+      function updateOpenFaqHeights() {
+        faqItems.forEach(function (item) {
+          if (!item.classList.contains('is-open')) return;
+          const body = item.querySelector('.faq-body');
+          if (body) body.style.maxHeight = body.scrollHeight + 'px';
+        });
+      }
+      window.addEventListener('resize', updateOpenFaqHeights);
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(updateOpenFaqHeights);
+      }
+    })();
+  </script>
+</body>
+</html>
